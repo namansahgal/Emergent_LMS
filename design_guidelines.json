@@ -1,0 +1,139 @@
+{
+  "theme": "light",
+  "archetype": "Archetype 3 (Pastel & Soft) + Neo-Brutalism (Approachable Gen Z + High Contrast)",
+  "typography": {
+    "fonts": {
+      "headings": "Outfit",
+      "body": "Plus Jakarta Sans",
+      "mono": "JetBrains Mono"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-black tracking-tight text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900",
+      "h3": "text-xl sm:text-2xl font-bold text-slate-900",
+      "h4": "text-lg font-bold text-slate-900",
+      "body": "text-base font-medium text-slate-700 leading-relaxed",
+      "small": "text-sm font-medium text-slate-500",
+      "label": "text-xs font-bold uppercase tracking-[0.1em] text-slate-600"
+    }
+  },
+  "colors": {
+    "background": {
+      "base": "#FDFBF7",
+      "surface": "#FFFFFF",
+      "card": "#FFFFFF"
+    },
+    "brand": {
+      "primary": "#B1A6FF",
+      "primaryHover": "#9688FF",
+      "secondary": "#FFC857"
+    },
+    "feedback": {
+      "success": "#A7E4B3",
+      "warning": "#FFC857",
+      "error": "#FF9B9B",
+      "resolved_badge": "#A7E4B3",
+      "unresolved_badge": "#FFC857"
+    },
+    "text": {
+      "primary": "#121212",
+      "secondary": "#4B5563",
+      "muted": "#9CA3AF"
+    },
+    "borders": {
+      "default": "#121212",
+      "width": "2px"
+    }
+  },
+  "layout": {
+    "spacing": {
+      "container_padding": "p-6 md:p-8 lg:p-12",
+      "section_gap": "gap-8 lg:gap-12",
+      "component_gap": "gap-4 md:gap-6"
+    },
+    "grid": {
+      "strategy": "The 'Control Room' Grid with Neo-brutalist spacing (gap-6)",
+      "dashboard_cards": "grid-cols-1 md:grid-cols-2 lg:grid-cols-4",
+      "video_layout": "grid-cols-1 lg:grid-cols-3 (video spans 2, Q&A/Doubts span 1)"
+    },
+    "surfaces": {
+      "card": "bg-white border-2 border-[#121212] rounded-xl shadow-[4px_4px_0px_0px_rgba(18,18,18,1)]",
+      "sidebar": "bg-[#FDFBF7] border-r-2 border-[#121212]",
+      "header": "bg-white/80 backdrop-blur-xl border-b-2 border-[#121212] sticky top-0 z-50",
+      "video_player_container": "bg-white border-2 border-[#121212] rounded-2xl overflow-hidden shadow-[8px_8px_0px_0px_rgba(18,18,18,1)]"
+    }
+  },
+  "components": {
+    "button": {
+      "primary": "bg-[#B1A6FF] text-[#121212] font-bold border-2 border-[#121212] rounded-lg shadow-[4px_4px_0px_0px_rgba(18,18,18,1)] hover:-translate-y-[2px] hover:-translate-x-[2px] hover:shadow-[6px_6px_0px_0px_rgba(18,18,18,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[0px_0px_0px_0px_rgba(18,18,18,1)] transition-all",
+      "secondary": "bg-white text-[#121212] font-bold border-2 border-[#121212] rounded-lg shadow-[4px_4px_0px_0px_rgba(18,18,18,1)] hover:-translate-y-[2px] hover:-translate-x-[2px] hover:shadow-[6px_6px_0px_0px_rgba(18,18,18,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[0px_0px_0px_0px_rgba(18,18,18,1)] transition-all"
+    },
+    "badges": {
+      "resolved": "bg-[#A7E4B3] text-[#121212] font-bold border-2 border-[#121212] rounded-full px-3 py-1 text-xs shadow-[2px_2px_0px_0px_rgba(18,18,18,1)]",
+      "unresolved": "bg-[#FFC857] text-[#121212] font-bold border-2 border-[#121212] rounded-full px-3 py-1 text-xs shadow-[2px_2px_0px_0px_rgba(18,18,18,1)]"
+    },
+    "inputs": {
+      "default": "bg-white border-2 border-[#121212] rounded-lg px-4 py-2 focus:ring-4 focus:ring-[#B1A6FF]/50 focus:border-[#121212] transition-shadow shadow-[2px_2px_0px_0px_rgba(18,18,18,1)]"
+    },
+    "shadcn_overrides": {
+      "instruction": "Heavily override default Shadcn styles. Replace soft gray borders with solid 2px black borders. Add hard flat shadows (shadow-[4px_4px_0px_0px_#121212]) to Cards, Dialogs, Dropdowns, and Tables. Use lucide-react for icons but keep them bold (strokeWidth={2.5})."
+    },
+    "video_player": {
+      "instruction": "Custom video player UI. The progress bar must be thick (h-3) with a solid black border. Use #B1A6FF for the filled progress. Add a 'watched badge' over the thumbnail if progress >= 80%."
+    }
+  },
+  "motion": {
+    "hover": "transition-all duration-200 ease-out",
+    "click": "active:translate-y-[2px] active:translate-x-[2px] active:shadow-[0px_0px_0px_0px_rgba(18,18,18,1)]",
+    "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500"
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_login",
+        "url": "https://images.unsplash.com/photo-1721702754494-fdd7189f946c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxoaWdoJTIwc2Nob29sJTIwc3R1ZGVudHMlMjBzdHVkeWluZ3xlbnwwfHx8fDE3NzgwNzU2Mzd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Library background for login page hero section, showing students studying."
+      },
+      {
+        "category": "subject_science",
+        "url": "https://static.prod-images.emergentagent.com/jobs/3cae333e-c6ba-4a2f-bed4-f07b6af0a8e2/images/a858cfb6b8ebdea8f8cd8387256b3bb8aae4810bfe447a12d0cbd0ba042204b4.png",
+        "description": "3D pastel illustration for Science subject card cover."
+      },
+      {
+        "category": "subject_literature",
+        "url": "https://static.prod-images.emergentagent.com/jobs/3cae333e-c6ba-4a2f-bed4-f07b6af0a8e2/images/1b3cfdb24afd791ff32b1785ee8b0a127740f5a83ed8db23b22fa4972b995f0b.png",
+        "description": "3D pastel illustration for English/Literature subject card cover."
+      },
+      {
+        "category": "subject_geography",
+        "url": "https://static.prod-images.emergentagent.com/jobs/3cae333e-c6ba-4a2f-bed4-f07b6af0a8e2/images/fe3b2352cf353274189257210460002bcc000576d8070317fbd6484c1803c59c.png",
+        "description": "3D pastel illustration for Geography/History subject card cover."
+      },
+      {
+        "category": "subject_math",
+        "url": "https://images.unsplash.com/photo-1746468658977-ca0e86446486?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMG1hdGglMjBnZW9tZXRyeXxlbnwwfHx8fDE3NzgwNzU2Mzd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Blue geometric optical illusion for Math subject card cover."
+      }
+    ],
+    "icons": {
+      "library": "lucide-react",
+      "instruction": "Use lucide-react with strokeWidth={2.5} to match the bold neo-brutalist aesthetic."
+    }
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure all text against pastel backgrounds uses #121212 for maximum contrast. The neo-brutalist theme naturally scores high on APCA.",
+    "testing": "All interactive elements, forms, and cards MUST include data-testid attributes (e.g., data-testid='login-submit-button', data-testid='video-progress-bar', data-testid='doubt-resolve-btn')."
+  },
+  "instructions_to_main_agent": [
+    "Scaffold Vite React app with Tailwind CSS.",
+    "Configure Shadcn UI, but heavily modify the ui components in /components/ui to use hard black borders (border-2 border-black) and flat shadows (shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]) instead of the default soft styles.",
+    "Implement role-based routing (Admin, Head Teacher, Teacher, Student) using React Router.",
+    "Build the dashboard layouts using a fixed Sidebar and main content area.",
+    "For the student view, build 'Subject Cards' using the provided images in the media section.",
+    "For the video player, implement a custom progress bar wrapper that tracks 80% completion to show the 'Watched' badge.",
+    "For the Q&A Doubt threads, use the custom badge colors (#A7E4B3 for resolved, #FFC857 for unresolved).",
+    "Install and use 'lucide-react' for all icons.",
+    "Set the global font-family to 'Plus Jakarta Sans' for body and 'Outfit' for headings in tailwind config.",
+    "Always apply 'data-testid' to actionable items."
+  ]
+}
