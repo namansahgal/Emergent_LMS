@@ -204,11 +204,12 @@ const StudentLecture = () => {
               {/* Ask Question Form (Students only) */}
               {user?.role === 'student' && (
                 <form onSubmit={handleAskQuestion} className="p-4 border-b-2 border-[#121212]">
-                  <Input
+                  <textarea
                     value={newQuestion}
                     onChange={(e) => setNewQuestion(e.target.value)}
                     placeholder="Ask a question..."
-                    className="mb-3 bg-white border-2 border-[#121212] rounded-xl shadow-brutal-sm"
+                    rows={3}
+                    className="w-full mb-3 px-4 py-3 bg-white border-2 border-[#121212] rounded-xl shadow-brutal-sm focus:ring-4 focus:ring-[#B1A6FF]/50 focus:outline-none resize-none font-medium"
                     data-testid="doubt-input"
                   />
                   <Button
