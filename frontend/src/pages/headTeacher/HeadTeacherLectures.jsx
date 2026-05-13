@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { getLectures, createLecture, getLectureCompletions, getSubjects } from '../../lib/api';
+import { getLectures, createLecture, getLectureCompletions, getSubjects, getDoubts, answerDoubt } from '../../lib/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Progress } from '../../components/ui/progress';
 import { toast } from 'sonner';
-import { Plus, Loader2, Video, Upload, CheckCircle, XCircle, Eye } from 'lucide-react';
+import { Plus, Loader2, Video, Upload, CheckCircle, XCircle, Eye, MessageCircleQuestion, Send } from 'lucide-react';
 
 const HeadTeacherLectures = () => {
   const { user } = useAuth();
@@ -17,8 +17,12 @@ const HeadTeacherLectures = () => {
   const [loading, setLoading] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [showDoubtsModal, setShowDoubtsModal] = useState(false);
   const [selectedLecture, setSelectedLecture] = useState(null);
   const [completions, setCompletions] = useState([]);
+  const [doubts, setDoubts] = useState([]);
+  const [answeringId, setAnsweringId] = useState(null);
+  const [answerText, setAnswerText] = useState('');
   const [formData, setFormData] = useState({ title: '', subject_id: '', video: null });
   const [uploadProgress, setUploadProgress] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -77,6 +81,38 @@ const HeadTeacherLectures = () => {
     }
   };
 
+  const viewDoubts = async (lecture) => {
+    setSelectedLecture(lecture);
+    try {
+      const response = await getDoubts(lecture.id);
+      setDoubts(response.data);
+      setShowDoubtsModal(true);
+    } catch (err) {
+      toast.error('Failed to load doubts');
+    }
+  };
+
+  const handleAnswer = async (doubtId) => {
+    if (!answerText.trim()) {
+      toast.error('Please enter an answer');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await answerDoubt(doubtId, answerText);
+      toast.success('Answer posted!');
+      setAnsweringId(null);
+      setAnswerText('');
+      // Refresh doubts
+      const response = await getDoubts(selectedLecture.id);
+      setDoubts(response.data);
+    } catch (err) {
+      toast.error('Failed to post answer');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const getSubjectName = (subjectId) => {
     const subject = subjects.find(s => s.id === subjectId);
     return subject?.name || 'Unknown';
@@ -127,15 +163,26 @@ const HeadTeacherLectures = () => {
                       {getSubjectName(lecture.subject_id)}
                     </span>
                   </p>
-                  <Button
-                    onClick={() => viewCompletions(lecture)}
-                    variant="outline"
-                    className="w-full border-2 border-[#121212] rounded-lg shadow-brutal-sm hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all"
-                    data-testid={`view-completions-${lecture.id}`}
-                  >
-                    <Eye className="w-4 h-4 mr-2" strokeWidth={2.5} />
-                    View Completions
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => viewCompletions(lecture)}
+                      variant="outline"
+                      className="flex-1 border-2 border-[#121212] rounded-lg shadow-brutal-sm hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all"
+                      data-testid={`view-completions-${lecture.id}`}
+                    >
+                      <Eye className="w-4 h-4 mr-1" strokeWidth={2.5} />
+                      Completions
+                    </Button>
+                    <Button
+                      onClick={() => viewDoubts(lecture)}
+                      variant="outline"
+                      className="flex-1 bg-[#FFC857] border-2 border-[#121212] rounded-lg shadow-brutal-sm hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all"
+                      data-testid={`view-doubts-${lecture.id}`}
+                    >
+                      <MessageCircleQuestion className="w-4 h-4 mr-1" strokeWidth={2.5} />
+                      Doubts
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -276,6 +323,105 @@ const HeadTeacherLectures = () => {
             </div>
             <DialogFooter>
               <Button onClick={() => setShowCompletionModal(false)} className="bg-[#B1A6FF] text-[#121212] font-bold border-2 border-[#121212] rounded-xl shadow-brutal">
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Doubts Modal */}
+        <Dialog open={showDoubtsModal} onOpenChange={setShowDoubtsModal}>
+          <DialogContent className="bg-white border-2 border-[#121212] rounded-2xl shadow-brutal-xl max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-heading font-bold text-[#121212]">
+                Student Doubts: {selectedLecture?.title}
+              </DialogTitle>
+              <DialogDescription className="text-[#4B5563]">
+                Answer student questions about this lecture
+              </DialogDescription>
+            </DialogHeader>
+            <div className="max-h-96 overflow-y-auto" data-testid="doubts-list">
+              {doubts.length > 0 ? (
+                doubts.map(doubt => (
+                  <div key={doubt.id} className="p-4 border-b border-[#E5E7EB] last:border-b-0">
+                    {/* Question */}
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-8 h-8 bg-[#B1A6FF] border-2 border-[#121212] rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm">
+                        {doubt.student_name?.charAt(0)}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-bold text-[#121212] text-sm">{doubt.student_name}</p>
+                        <p className="text-[#4B5563] mt-1">{doubt.question}</p>
+                        <p className="text-xs text-[#9CA3AF] mt-1">
+                          {new Date(doubt.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <span className={`px-2 py-1 text-xs font-bold rounded-full border-2 border-[#121212] ${
+                        doubt.resolved 
+                          ? 'bg-[#A7E4B3] text-[#121212]' 
+                          : 'bg-[#FFC857] text-[#121212]'
+                      }`}>
+                        {doubt.resolved ? 'Resolved' : 'Pending'}
+                      </span>
+                    </div>
+                    
+                    {/* Answer */}
+                    {doubt.answer && (
+                      <div className="ml-11 p-3 bg-[#FDFBF7] border-2 border-[#121212] rounded-xl">
+                        <p className="font-bold text-[#121212] text-sm">{doubt.answered_by_name} (Teacher)</p>
+                        <p className="text-[#4B5563] mt-1">{doubt.answer}</p>
+                      </div>
+                    )}
+                    
+                    {/* Answer Form */}
+                    {!doubt.resolved && (
+                      answeringId === doubt.id ? (
+                        <div className="ml-11 mt-3 space-y-2">
+                          <Input
+                            value={answerText}
+                            onChange={(e) => setAnswerText(e.target.value)}
+                            placeholder="Type your answer..."
+                            className="bg-white border-2 border-[#121212] rounded-xl shadow-brutal-sm"
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              onClick={() => handleAnswer(doubt.id)}
+                              disabled={submitting}
+                              size="sm"
+                              className="bg-[#A7E4B3] text-[#121212] font-bold border-2 border-[#121212] rounded-lg shadow-brutal-sm"
+                              data-testid={`doubt-resolve-btn-${doubt.id}`}
+                            >
+                              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Submit'}
+                            </Button>
+                            <Button
+                              onClick={() => { setAnsweringId(null); setAnswerText(''); }}
+                              size="sm"
+                              variant="outline"
+                              className="border-2 border-[#121212] rounded-lg"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setAnsweringId(doubt.id)}
+                          className="ml-11 mt-2 text-sm font-bold text-[#B1A6FF] hover:text-[#9688FF]"
+                        >
+                          Answer this question
+                        </button>
+                      )
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="p-6 text-center text-[#4B5563]">
+                  No questions from students yet.
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button onClick={() => setShowDoubtsModal(false)} className="bg-[#B1A6FF] text-[#121212] font-bold border-2 border-[#121212] rounded-xl shadow-brutal">
                 Close
               </Button>
             </DialogFooter>
