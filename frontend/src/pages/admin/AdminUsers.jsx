@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import { getUsers, createUser, updateUser, deleteUser, bulkImportUsers, getClasses, getSubjects, assignTeacherSubject, getTeacherSubjects, removeTeacherSubject } from '../../lib/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../components/ui/dialog';
@@ -179,17 +179,27 @@ const AdminUsers = () => {
     setSelectedUser(null);
   };
 
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
-    return matchesSearch && matchesRole;
-  });
+  // Memoize filtered users to avoid recalculation on every render
+  const filteredUsers = useMemo(() => {
+    return users.filter(user => {
+      const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           user.email.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+      return matchesSearch && matchesRole;
+    });
+  }, [users, searchTerm, roleFilter]);
 
-  const getClassName = (classId) => {
-    const cls = classes.find(c => c.id === classId);
-    return cls ? cls.name : '-';
-  };
+  // Memoize class lookup map
+  const classMap = useMemo(() => {
+    return classes.reduce((acc, cls) => {
+      acc[cls.id] = cls.name;
+      return acc;
+    }, {});
+  }, [classes]);
+
+  const getClassName = useCallback((classId) => {
+    return classMap[classId] || '-';
+  }, [classMap]);
 
   const getRoleBadgeColor = (role) => {
     switch (role) {

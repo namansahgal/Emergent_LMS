@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import { getSubjects, createSubject, deleteSubject, getClasses } from '../../lib/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../components/ui/dialog';
@@ -152,9 +152,7 @@ const AdminSubjects = () => {
           </div>
         ) : (
           <div className="space-y-8">
-            {Object.entries(subjectsByClass)
-              .sort(([a], [b]) => a.localeCompare(b))
-              .map(([className, classSubjects]) => (
+            {subjectsByClass.map(([className, classSubjects]) => (
                 <div key={className} className="bg-white border-2 border-[#121212] rounded-xl shadow-brutal p-6">
                   <h2 className="text-xl font-heading font-bold text-[#121212] mb-4 flex items-center gap-2">
                     <span className="w-8 h-8 bg-[#FFC857] border-2 border-[#121212] rounded-lg flex items-center justify-center text-sm font-bold shadow-brutal-sm">
@@ -187,7 +185,7 @@ const AdminSubjects = () => {
                   </div>
                 </div>
               ))}
-            {Object.keys(subjectsByClass).length === 0 && (
+            {subjectsByClass.length === 0 && (
               <div className="text-center py-12 text-[#4B5563]">
                 No subjects found
               </div>

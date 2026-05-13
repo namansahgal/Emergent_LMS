@@ -42,7 +42,6 @@ const StudentDoubts = () => {
           allDoubts.push(...myDoubts.map(d => ({ ...d, lecture })));
         } catch (err) {
           // Continue fetching other lectures if one fails
-          console.debug(`Failed to fetch doubts for lecture ${lecture.id}:`, err.message);
         }
       }
       setDoubts(allDoubts);

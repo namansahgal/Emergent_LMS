@@ -61,8 +61,7 @@ const StudentLecture = () => {
       setWatched(true);
       toast.success('Lecture marked as watched!');
     } catch (err) {
-      // Silent fail - likely already watched
-      console.debug('Mark as watched:', err.response?.data?.message || 'Already marked');
+      // Silent fail - user likely already watched this lecture
     }
   };
 

@@ -775,78 +775,92 @@ async def get_teacher_subjects_list(user: dict = Depends(require_roles("teacher"
         class_name=class_map.get(s["class_id"])
     ) for s in subjects]
 
+# ============== SEED HELPER FUNCTIONS ==============
+
+def create_user_doc(name: str, email: str, password: str, role: str, class_id=None):
+    """Create a user document for database insertion."""
+    return {
+        "id": str(uuid.uuid4()),
+        "name": name,
+        "email": email,
+        "password_hash": hash_password(password),
+        "role": role,
+        "class_id": class_id,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+
+def create_class_docs():
+    """Create class documents for grades 7-12, sections A-H."""
+    classes = []
+    for grade in range(7, 13):
+        for section in "ABCDEFGH":
+            classes.append({
+                "id": str(uuid.uuid4()),
+                "grade": grade,
+                "section": section
+            })
+    return classes
+
+def create_subject_docs(classes, subject_names):
+    """Create subject documents for each class."""
+    subjects = []
+    for cls in classes:
+        for subj_name in subject_names[:5]:
+            subjects.append({
+                "id": str(uuid.uuid4()),
+                "name": subj_name,
+                "class_id": cls["id"]
+            })
+    return subjects
+
+def create_lecture_doc(title: str, subject_id: str, uploaded_by: str):
+    """Create a lecture document with mock Cloudinary URLs."""
+    video_id = str(uuid.uuid4())[:8]
+    return {
+        "id": str(uuid.uuid4()),
+        "title": title,
+        "subject_id": subject_id,
+        "video_url": f"https://res.cloudinary.com/demo/video/upload/v1234567890/{video_id}.mp4",
+        "thumbnail_url": f"https://res.cloudinary.com/demo/video/upload/c_thumb,w_400,h_225/{video_id}.jpg",
+        "uploaded_by": uploaded_by,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+
 # ============== SEED DATA ==============
 
 @api_router.post("/seed")
 async def seed_database():
-    """Seed the database with initial data"""
+    """Seed the database with initial data."""
     # Check if already seeded
     admin = await db.users.find_one({"email": "admin@school.com"})
     if admin:
         return {"message": "Database already seeded"}
     
     # Create admin user
-    admin_doc = {
-        "id": str(uuid.uuid4()),
-        "name": "Admin User",
-        "email": "admin@school.com",
-        "password_hash": hash_password("admin123"),
-        "role": "admin",
-        "class_id": None,
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
+    admin_doc = create_user_doc("Admin User", "admin@school.com", "admin123", "admin")
     await db.users.insert_one(admin_doc)
     
-    # Create 48 classes (7A-7H through 12A-12H)
-    classes = []
-    for grade in range(7, 13):
-        for section in "ABCDEFGH":
-            class_doc = {
-                "id": str(uuid.uuid4()),
-                "grade": grade,
-                "section": section
-            }
-            classes.append(class_doc)
+    # Create all classes
+    classes = create_class_docs()
     await db.classes.insert_many(classes)
     
     # Create subjects for each class
     subject_names = ["Mathematics", "Science", "English", "History", "Geography", "Physics", "Chemistry", "Biology"]
-    subjects = []
-    for cls in classes:
-        for subj_name in subject_names[:5]:  # 5 subjects per class
-            subjects.append({
-                "id": str(uuid.uuid4()),
-                "name": subj_name,
-                "class_id": cls["id"]
-            })
+    subjects = create_subject_docs(classes, subject_names)
     await db.subjects.insert_many(subjects)
     
-    # Create sample head teacher (assigned to class 10A)
+    # Find class 10A for sample data
     class_10a = next(c for c in classes if c["grade"] == 10 and c["section"] == "A")
-    head_teacher_doc = {
-        "id": str(uuid.uuid4()),
-        "name": "Mrs. Sarah Johnson",
-        "email": "sarah.johnson@school.com",
-        "password_hash": hash_password("teacher123"),
-        "role": "head_teacher",
-        "class_id": class_10a["id"],
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
+    
+    # Create head teacher
+    head_teacher_doc = create_user_doc("Mrs. Sarah Johnson", "sarah.johnson@school.com", "teacher123", "head_teacher", class_10a["id"])
     await db.users.insert_one(head_teacher_doc)
     
-    # Create sample teacher
-    teacher_doc = {
-        "id": str(uuid.uuid4()),
-        "name": "Mr. John Smith",
-        "email": "john.smith@school.com",
-        "password_hash": hash_password("teacher123"),
-        "role": "teacher",
-        "class_id": None,
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
+    # Create teacher
+    teacher_doc = create_user_doc("Mr. John Smith", "john.smith@school.com", "teacher123", "teacher")
     await db.users.insert_one(teacher_doc)
     
-    # Assign teacher to some subjects (Math for 10A)
+    # Assign teacher to Math for 10A
     math_10a = next(s for s in subjects if s["class_id"] == class_10a["id"] and s["name"] == "Mathematics")
     await db.teacher_subjects.insert_one({
         "id": str(uuid.uuid4()),
@@ -856,36 +870,16 @@ async def seed_database():
     
     # Create sample students for class 10A
     student_names = ["Alice Brown", "Bob Wilson", "Carol Davis", "David Miller", "Emma Taylor"]
-    for name in student_names:
-        student_doc = {
-            "id": str(uuid.uuid4()),
-            "name": name,
-            "email": f"{name.lower().replace(' ', '.')}@student.school.com",
-            "password_hash": hash_password("student123"),
-            "role": "student",
-            "class_id": class_10a["id"],
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
-        await db.users.insert_one(student_doc)
+    student_docs = [
+        create_user_doc(name, f"{name.lower().replace(' ', '.')}@student.school.com", "student123", "student", class_10a["id"])
+        for name in student_names
+    ]
+    await db.users.insert_many(student_docs)
     
     # Create sample lectures
-    lecture_titles = [
-        ("Introduction to Algebra", math_10a["id"]),
-        ("Linear Equations", math_10a["id"]),
-        ("Quadratic Functions", math_10a["id"])
-    ]
-    for title, subj_id in lecture_titles:
-        video_id = str(uuid.uuid4())[:8]
-        lecture_doc = {
-            "id": str(uuid.uuid4()),
-            "title": title,
-            "subject_id": subj_id,
-            "video_url": f"https://res.cloudinary.com/demo/video/upload/v1234567890/{video_id}.mp4",
-            "thumbnail_url": f"https://res.cloudinary.com/demo/video/upload/c_thumb,w_400,h_225/{video_id}.jpg",
-            "uploaded_by": head_teacher_doc["id"],
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
-        await db.lectures.insert_one(lecture_doc)
+    lecture_titles = ["Introduction to Algebra", "Linear Equations", "Quadratic Functions"]
+    lecture_docs = [create_lecture_doc(title, math_10a["id"], head_teacher_doc["id"]) for title in lecture_titles]
+    await db.lectures.insert_many(lecture_docs)
     
     return {"message": "Database seeded successfully"}
 

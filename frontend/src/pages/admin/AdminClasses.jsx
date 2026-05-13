@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import { getClasses, createClass, deleteClass } from '../../lib/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../components/ui/dialog';
@@ -66,12 +66,23 @@ const AdminClasses = () => {
     }
   };
 
-  // Group classes by grade
-  const classesByGrade = classes.reduce((acc, cls) => {
-    if (!acc[cls.grade]) acc[cls.grade] = [];
-    acc[cls.grade].push(cls);
-    return acc;
-  }, {});
+  // Memoize classes grouped by grade
+  const classesByGrade = useMemo(() => {
+    return classes.reduce((acc, cls) => {
+      if (!acc[cls.grade]) acc[cls.grade] = [];
+      acc[cls.grade].push(cls);
+      return acc;
+    }, {});
+  }, [classes]);
+
+  // Memoize sorted classes per grade
+  const getSortedClassesForGrade = useMemo(() => {
+    const sorted = {};
+    Object.keys(classesByGrade).forEach(grade => {
+      sorted[grade] = [...(classesByGrade[grade] || [])].sort((a, b) => a.section.localeCompare(b.section));
+    });
+    return sorted;
+  }, [classesByGrade]);
 
   const gradeColors = {
     7: 'bg-[#FF9B9B]',
@@ -116,9 +127,7 @@ const AdminClasses = () => {
                   Grade {grade}
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                  {(classesByGrade[grade] || [])
-                    .sort((a, b) => a.section.localeCompare(b.section))
-                    .map(cls => (
+                  {(getSortedClassesForGrade[grade] || []).map(cls => (
                       <div
                         key={cls.id}
                         className="group bg-white border-2 border-[#121212] rounded-xl shadow-brutal p-4 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-brutal-lg transition-all"
