@@ -16,7 +16,8 @@ const HeadTeacherRoster = () => {
     } else {
       setLoading(false);
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.class_id]);
 
   const fetchRoster = async () => {
     try {

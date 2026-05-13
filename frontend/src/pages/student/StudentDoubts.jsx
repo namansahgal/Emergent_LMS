@@ -14,6 +14,7 @@ const StudentDoubts = () => {
 
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchData = async () => {
@@ -40,7 +41,8 @@ const StudentDoubts = () => {
           const myDoubts = doubtsRes.data.filter(d => d.student_id === user?.id);
           allDoubts.push(...myDoubts.map(d => ({ ...d, lecture })));
         } catch (err) {
-          // Continue if one fails
+          // Continue fetching other lectures if one fails
+          console.debug(`Failed to fetch doubts for lecture ${lecture.id}:`, err.message);
         }
       }
       setDoubts(allDoubts);

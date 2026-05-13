@@ -525,11 +525,11 @@ async def get_lectures(
     lectures = await db.lectures.find(query, {"_id": 0}).to_list(500)
     
     # Get subject names and uploader names
-    subject_ids = list(set(l["subject_id"] for l in lectures))
+    subject_ids = list(set(lec["subject_id"] for lec in lectures))
     subjects = await db.subjects.find({"id": {"$in": subject_ids}}, {"_id": 0}).to_list(100)
     subject_map = {s["id"]: s["name"] for s in subjects}
     
-    uploader_ids = list(set(l["uploaded_by"] for l in lectures))
+    uploader_ids = list(set(lec["uploaded_by"] for lec in lectures))
     uploaders = await db.users.find({"id": {"$in": uploader_ids}}, {"_id": 0, "password_hash": 0}).to_list(100)
     uploader_map = {u["id"]: u["name"] for u in uploaders}
     
@@ -540,17 +540,17 @@ async def get_lectures(
         watched_lectures = set(v["lecture_id"] for v in views)
     
     return [LectureResponse(
-        id=l["id"],
-        title=l["title"],
-        subject_id=l["subject_id"],
-        subject_name=subject_map.get(l["subject_id"]),
-        video_url=l["video_url"],
-        thumbnail_url=l["thumbnail_url"],
-        uploaded_by=l["uploaded_by"],
-        uploaded_by_name=uploader_map.get(l["uploaded_by"]),
-        created_at=l["created_at"],
-        watched=l["id"] in watched_lectures if user["role"] == "student" else None
-    ) for l in lectures]
+        id=lec["id"],
+        title=lec["title"],
+        subject_id=lec["subject_id"],
+        subject_name=subject_map.get(lec["subject_id"]),
+        video_url=lec["video_url"],
+        thumbnail_url=lec["thumbnail_url"],
+        uploaded_by=lec["uploaded_by"],
+        uploaded_by_name=uploader_map.get(lec["uploaded_by"]),
+        created_at=lec["created_at"],
+        watched=lec["id"] in watched_lectures if user["role"] == "student" else None
+    ) for lec in lectures]
 
 @api_router.get("/lectures/{lecture_id}", response_model=LectureResponse)
 async def get_lecture(lecture_id: str, user: dict = Depends(get_current_user)):
@@ -612,7 +612,6 @@ async def get_lecture_completions(lecture_id: str, user: dict = Depends(require_
     
     # Get all students in this class
     students = await db.users.find({"class_id": subject["class_id"], "role": "student"}, {"_id": 0, "password_hash": 0}).to_list(500)
-    student_map = {s["id"]: s["name"] for s in students}
     
     # Get views for this lecture
     views = await db.lecture_views.find({"lecture_id": lecture_id}, {"_id": 0}).to_list(500)

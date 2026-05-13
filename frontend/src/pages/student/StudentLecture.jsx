@@ -24,6 +24,7 @@ const StudentLecture = () => {
 
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lectureId]);
 
   const fetchData = async () => {
@@ -60,7 +61,8 @@ const StudentLecture = () => {
       setWatched(true);
       toast.success('Lecture marked as watched!');
     } catch (err) {
-      // Already watched or error
+      // Silent fail - likely already watched
+      console.debug('Mark as watched:', err.response?.data?.message || 'Already marked');
     }
   };
 

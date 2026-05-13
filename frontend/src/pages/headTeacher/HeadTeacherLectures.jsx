@@ -29,7 +29,8 @@ const HeadTeacherLectures = () => {
 
   useEffect(() => {
     fetchData();
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.class_id]);
 
   const fetchData = async () => {
     try {

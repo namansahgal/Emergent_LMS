@@ -29,6 +29,7 @@ const StudentDashboard = () => {
 
   useEffect(() => {
     fetchSubjects();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchSubjects = async () => {

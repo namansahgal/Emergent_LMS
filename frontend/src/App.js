@@ -28,6 +28,20 @@ import StudentSubject from './pages/student/StudentSubject';
 import StudentLecture from './pages/student/StudentLecture';
 import StudentDoubts from './pages/student/StudentDoubts';
 
+// Role constants to avoid inline arrays
+const ROLES = {
+  ADMIN: ['admin'],
+  HEAD_TEACHER: ['head_teacher'],
+  TEACHER: ['teacher'],
+  STUDENT: ['student'],
+  LECTURE_VIEWERS: ['student', 'teacher', 'head_teacher'],
+};
+
+// Toast options constant
+const TOAST_OPTIONS = {
+  className: 'border-2 border-[#121212] shadow-brutal',
+};
+
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading, isAuthenticated } = useAuth();
@@ -106,7 +120,7 @@ function AppRoutes() {
       <Route
         path="/admin/dashboard"
         element={
-          <ProtectedRoute allowedRoles={['admin']}>
+          <ProtectedRoute allowedRoles={ROLES.ADMIN}>
             <AdminDashboard />
           </ProtectedRoute>
         }
@@ -114,7 +128,7 @@ function AppRoutes() {
       <Route
         path="/admin/users"
         element={
-          <ProtectedRoute allowedRoles={['admin']}>
+          <ProtectedRoute allowedRoles={ROLES.ADMIN}>
             <AdminUsers />
           </ProtectedRoute>
         }
@@ -122,7 +136,7 @@ function AppRoutes() {
       <Route
         path="/admin/classes"
         element={
-          <ProtectedRoute allowedRoles={['admin']}>
+          <ProtectedRoute allowedRoles={ROLES.ADMIN}>
             <AdminClasses />
           </ProtectedRoute>
         }
@@ -130,7 +144,7 @@ function AppRoutes() {
       <Route
         path="/admin/subjects"
         element={
-          <ProtectedRoute allowedRoles={['admin']}>
+          <ProtectedRoute allowedRoles={ROLES.ADMIN}>
             <AdminSubjects />
           </ProtectedRoute>
         }
@@ -140,7 +154,7 @@ function AppRoutes() {
       <Route
         path="/head-teacher/dashboard"
         element={
-          <ProtectedRoute allowedRoles={['head_teacher']}>
+          <ProtectedRoute allowedRoles={ROLES.HEAD_TEACHER}>
             <HeadTeacherDashboard />
           </ProtectedRoute>
         }
@@ -148,7 +162,7 @@ function AppRoutes() {
       <Route
         path="/head-teacher/roster"
         element={
-          <ProtectedRoute allowedRoles={['head_teacher']}>
+          <ProtectedRoute allowedRoles={ROLES.HEAD_TEACHER}>
             <HeadTeacherRoster />
           </ProtectedRoute>
         }
@@ -156,7 +170,7 @@ function AppRoutes() {
       <Route
         path="/head-teacher/lectures"
         element={
-          <ProtectedRoute allowedRoles={['head_teacher']}>
+          <ProtectedRoute allowedRoles={ROLES.HEAD_TEACHER}>
             <HeadTeacherLectures />
           </ProtectedRoute>
         }
@@ -166,7 +180,7 @@ function AppRoutes() {
       <Route
         path="/teacher/dashboard"
         element={
-          <ProtectedRoute allowedRoles={['teacher']}>
+          <ProtectedRoute allowedRoles={ROLES.TEACHER}>
             <TeacherDashboard />
           </ProtectedRoute>
         }
@@ -174,7 +188,7 @@ function AppRoutes() {
       <Route
         path="/teacher/lectures"
         element={
-          <ProtectedRoute allowedRoles={['teacher']}>
+          <ProtectedRoute allowedRoles={ROLES.TEACHER}>
             <TeacherLectures />
           </ProtectedRoute>
         }
@@ -184,7 +198,7 @@ function AppRoutes() {
       <Route
         path="/student/dashboard"
         element={
-          <ProtectedRoute allowedRoles={['student']}>
+          <ProtectedRoute allowedRoles={ROLES.STUDENT}>
             <StudentDashboard />
           </ProtectedRoute>
         }
@@ -192,7 +206,7 @@ function AppRoutes() {
       <Route
         path="/student/subject/:subjectId"
         element={
-          <ProtectedRoute allowedRoles={['student']}>
+          <ProtectedRoute allowedRoles={ROLES.STUDENT}>
             <StudentSubject />
           </ProtectedRoute>
         }
@@ -200,7 +214,7 @@ function AppRoutes() {
       <Route
         path="/student/lecture/:lectureId"
         element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'head_teacher']}>
+          <ProtectedRoute allowedRoles={ROLES.LECTURE_VIEWERS}>
             <StudentLecture />
           </ProtectedRoute>
         }
@@ -208,7 +222,7 @@ function AppRoutes() {
       <Route
         path="/student/doubts"
         element={
-          <ProtectedRoute allowedRoles={['student']}>
+          <ProtectedRoute allowedRoles={ROLES.STUDENT}>
             <StudentDoubts />
           </ProtectedRoute>
         }
@@ -228,9 +242,7 @@ function App() {
           <AppRoutes />
           <Toaster 
             position="top-right"
-            toastOptions={{
-              className: 'border-2 border-[#121212] shadow-brutal',
-            }}
+            toastOptions={TOAST_OPTIONS}
           />
         </AuthProvider>
       </BrowserRouter>

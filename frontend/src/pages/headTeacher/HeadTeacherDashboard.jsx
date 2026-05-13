@@ -18,7 +18,8 @@ const HeadTeacherDashboard = () => {
     } else {
       setLoading(false);
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.class_id]);
 
   const fetchData = async () => {
     try {
@@ -64,9 +65,9 @@ const HeadTeacherDashboard = () => {
           <>
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {stats.map((stat, index) => (
+              {stats.map((stat) => (
                 <div
-                  key={index}
+                  key={stat.title}
                   className="bg-white border-2 border-[#121212] rounded-xl shadow-brutal p-6 card-brutal"
                 >
                   <div className={`w-12 h-12 ${stat.color} border-2 border-[#121212] rounded-xl shadow-brutal-sm flex items-center justify-center mb-4`}>

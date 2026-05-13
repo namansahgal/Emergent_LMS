@@ -10,6 +10,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchStats = async () => {
@@ -61,9 +62,9 @@ const AdminDashboard = () => {
           <>
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {statCards.map((stat, index) => (
+              {statCards.map((stat) => (
                 <div
-                  key={index}
+                  key={stat.title}
                   className="bg-white border-2 border-[#121212] rounded-xl shadow-brutal p-6 card-brutal"
                   data-testid={`stat-card-${stat.title.toLowerCase().replace(/\s/g, '-')}`}
                 >

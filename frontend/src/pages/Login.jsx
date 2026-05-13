@@ -20,6 +20,7 @@ const Login = () => {
     if (isAuthenticated && user) {
       redirectBasedOnRole(user.role);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user]);
 
   const redirectBasedOnRole = (role) => {
